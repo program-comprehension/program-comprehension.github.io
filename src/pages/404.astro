@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
 import { withBase } from '../utils';
 
 // The 2014 site was a set of flat .html files. GitHub Pages serves this page
@@ -17,11 +18,9 @@ const legacy: Record<string, string> = {
 };
 ---
 <BaseLayout title="Page Not Found">
-  <div class="page-head">
-    <p class="eyebrow">404</p>
-    <h1>Page not found</h1>
-    <p class="lead">That address does not exist on this site. The pages that do:</p>
-  </div>
+  <PageHeader slot="banner" title="Page not found">
+    <p>That address does not exist on this site. These pages do:</p>
+  </PageHeader>
   <ul>
     <li><a href={withBase('/events')}>Events</a></li>
     <li><a href={withBase('/committee')}>Steering committee</a></li>

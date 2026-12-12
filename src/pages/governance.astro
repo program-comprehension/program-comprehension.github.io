@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
 import { withBase } from '../utils';
 
 const docs = (await getCollection('documents')).sort((a, b) => a.data.order - b.data.order);
@@ -9,29 +10,29 @@ const older = docs.filter((d) => !d.data.current);
 ---
 
 <BaseLayout title="Governance" description="The ICPC steering committee charter and the guidelines that govern program committees and submissions.">
-  <div class="page-head">
-    <p class="eyebrow">Governance</p>
-    <h1>Governance documents</h1>
-    <p class="lead">
+  <PageHeader slot="banner" title="Governance documents">
+    <p>
       ICPC is overseen by its steering committee under a charter first adopted in April 2006.
       The committee represents ICPC to the IEEE Computer Society, approves proposals for future
       editions, appoints general and program chairs, and hears complaints and appeals.
     </p>
-  </div>
+  </PageHeader>
 
-  <h2 style="margin-top:0">Current documents</h2>
+  <h2 class="sec-title">Current documents</h2>
   <div class="card-grid">
     {current.map((d) => (
-      <article class="card">
-        <h3><a href={withBase(d.data.file)}>{d.data.title}</a></h3>
-        <p class="small muted">Version {d.data.version}{d.data.adopted && ` · ${d.data.adopted}`}</p>
-        {d.data.summary && <p>{d.data.summary}</p>}
-        <a class="btn btn-ghost" href={withBase(d.data.file)}>Download PDF</a>
+      <article class="panel">
+        <h3 class="panel-head"><a href={withBase(d.data.file)}>{d.data.title}</a></h3>
+        <div class="panel-body">
+          <p class="small muted">Version {d.data.version}{d.data.adopted && ` · ${d.data.adopted}`}</p>
+          {d.data.summary && <p>{d.data.summary}</p>}
+          <p class="btn-row"><a class="btn btn-ghost btn-sm" href={withBase(d.data.file)}>Download PDF</a></p>
+        </div>
       </article>
     ))}
   </div>
 
-  <h2>How the committee works</h2>
+  <h2 class="sec-title">How the committee works</h2>
   <div class="prose">
     <p>
       The committee has six elected members who choose a chair from among themselves. At least two
@@ -47,7 +48,7 @@ const older = docs.filter((d) => !d.data.current);
     </p>
   </div>
 
-  <h2>Earlier versions</h2>
+  <h2 class="sec-title">Earlier versions</h2>
   <ul class="doc-list">
     {older.map((d) => (
       <li>

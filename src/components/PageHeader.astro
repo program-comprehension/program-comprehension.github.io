@@ -1,0 +1,93 @@
+---
+// The banner that opens every inner page: the page title and, optionally, a
+// short lead, on the same navy surface as the home hero. Use it in
+// BaseLayout's `banner` slot:
+//
+//   <PageHeader slot="banner" title="Awards">
+//     <p>One or two sentences about the page.</p>
+//   </PageHeader>
+//
+// `parent` adds a one-step breadcrumb above the title, for pages that sit
+// under another page.
+interface Props {
+  title: string;
+  parent?: { label: string; href: string };
+}
+const { title, parent } = Astro.props;
+---
+
+<header class="page-banner">
+  <div class="container wide">
+    {
+      parent && (
+        <p class="crumb">
+          <a href={parent.href}>{parent.label}</a> <span aria-hidden="true">/</span>
+        </p>
+      )
+    }
+    <h1>{title}</h1>
+    {
+      Astro.slots.has('default') && (
+        <div class="banner-lead">
+          <slot />
+        </div>
+      )
+    }
+  </div>
+</header>
+
+<style>
+  /* Flat navy with a faint dot grid that fades in towards the right. */
+  .page-banner {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--ink);
+    color: var(--ink-text);
+    padding-block: clamp(2rem, 4.5vw, 3.5rem);
+  }
+  .page-banner::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1.5px);
+    background-size: 22px 22px;
+    -webkit-mask-image: linear-gradient(100deg, transparent 38%, #000 100%);
+    mask-image: linear-gradient(100deg, transparent 38%, #000 100%);
+  }
+  h1 {
+    color: #ffffff;
+    font-size: var(--step-5);
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+    margin: 0;
+  }
+  .crumb {
+    margin: 0 0 var(--space-xs);
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+  }
+  .crumb a { color: var(--ink-text); }
+  .crumb a:hover { color: var(--ink-link); }
+  .banner-lead {
+    max-width: 48rem;
+    margin-top: var(--space-md);
+  }
+  /* The lead is written by the page, so these reach across the scope. */
+  .banner-lead :global(p) {
+    font-size: var(--step-0);
+    line-height: 1.6;
+    color: var(--ink-muted);
+    margin: 0 0 var(--space-sm);
+  }
+  .banner-lead :global(p:last-child) { margin-bottom: 0; }
+  /* The site's blue link colour has little contrast on navy, so links here are
+     white and lean on the underline. */
+  .banner-lead :global(a) {
+    color: #ffffff;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .banner-lead :global(a:hover) { color: var(--ink-link); }
+</style>

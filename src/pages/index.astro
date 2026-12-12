@@ -7,26 +7,32 @@ import { withBase, formatDate, isUpcoming } from '../utils';
 
 const events = (await getCollection('events')).sort((a, b) => b.data.year - a.data.year);
 const upcoming = events.filter((e) => isUpcoming(e.data)).reverse();
-const recent = events.filter((e) => !isUpcoming(e.data)).slice(0, 3);
+const past = events.filter((e) => !isUpcoming(e.data));
+const recent = past.slice(0, 4);
 const news = (await getCollection('news')).sort((a, b) => b.data.date.localeCompare(a.data.date)).slice(0, 4);
 const first = events[events.length - 1];
+const href = (p: string) => (p.startsWith('/') ? withBase(p) : p);
+
+// Figures along the foot of the hero, counted from events.yaml. The country is
+// the last part of a location. Editions held online are left out of the count.
+const countries = new Set(past.filter((e) => !e.data.location.startsWith('Virtual')).map((e) => e.data.location.split(',').pop()!.replace(/[^\p{L} ]/gu, '').trim()));
+const stats = [
+  { value: String(first.data.year), label: 'First workshop' },
+  { value: String(past.length), label: 'Editions held' },
+  { value: String(countries.size), label: 'Host countries' },
+];
 ---
 
 <BaseLayout bare>
   <section class="hero">
     <div class="container wide hero-inner">
       <div class="hero-text">
-        <p class="eyebrow">{SITE.sponsor}</p>
         <h1>{SITE.tagline}</h1>
-        <p class="lead">
+        <p class="hero-name">{SITE.sponsor}</p>
+        <p class="hero-lead">
           Program comprehension is a vital software engineering and maintenance activity. It
           is necessary to facilitate reuse, inspection, maintenance, reverse engineering,
           reengineering, migration, and extension of existing software systems.
-        </p>
-        <p class="lead-sub">
-          ICPC, formerly IWPC, gives researchers and industry practitioners a venue to present
-          and discuss both the state of the art and the state of the practice in the general
-          area of program comprehension. The series began as a one-day workshop in {first.data.location.split(',')[0]} in {first.data.year}.
         </p>
         <div class="cta">
           <a class="btn btn-solid" href={withBase('/events')}>Upcoming and past editions</a>
@@ -63,16 +69,26 @@ const first = events[events.length - 1];
         </g>
       </svg>
     </div>
+    <div class="container wide">
+      <dl class="stats">
+        {stats.map((s) => (
+          <div>
+            <dd>{s.value}</dd>
+            <dt>{s.label}</dt>
+          </div>
+        ))}
+      </dl>
+    </div>
   </section>
 
   <section class="band">
     <div class="container wide">
       <div class="section-head">
-        <h2>{upcoming.length === 1 ? 'Next edition' : 'Upcoming editions'}</h2>
-        <a href={withBase('/events')} class="small">All editions since 1992 →</a>
+        <h2 class="sec-title">{upcoming.length === 1 ? 'Next edition' : 'Upcoming editions'}</h2>
+        <a href={withBase('/events')}>All editions since {first.data.year} <span class="arrow">→</span></a>
       </div>
       <div class="card-grid">
-        {upcoming.map((e) => <EventCard event={e.data} featured />)}
+        {upcoming.map((e) => <EventCard event={e.data} />)}
       </div>
     </div>
   </section>
@@ -80,21 +96,23 @@ const first = events[events.length - 1];
   <section class="band alt">
     <div class="container wide two-col">
       <div>
-        <h2>News</h2>
+        <h2 class="sec-title">News</h2>
         <ul class="news-list">
           {news.map((n) => (
             <li>
               <time datetime={n.data.date} class="small muted">{formatDate(n.data.date)}</time>
-              <p class="news-title">
-                {n.data.url ? <a href={n.data.url.startsWith('/') ? withBase(n.data.url) : n.data.url}>{n.data.title}</a> : n.data.title}
-              </p>
-              {n.data.body && <p class="small muted">{n.data.body}</p>}
+              <div>
+                <p class="news-title">
+                  {n.data.url ? <a href={href(n.data.url)}>{n.data.title}</a> : n.data.title}
+                </p>
+                {n.data.body && <p class="small muted">{n.data.body}</p>}
+              </div>
             </li>
           ))}
         </ul>
       </div>
       <div>
-        <h2>Recent editions</h2>
+        <h2 class="sec-title">Recent editions</h2>
         <ul class="recent-list">
           {recent.map((e) => (
             <li>
@@ -103,42 +121,86 @@ const first = events[events.length - 1];
                 <strong>{e.data.location}</strong>
                 <span class="small muted">
                   {e.data.site && <> · <a href={e.data.site}>website</a></>}
-                  {e.data.proceedings && <> · <a href={e.data.proceedings.startsWith('/') ? withBase(e.data.proceedings) : e.data.proceedings}>proceedings</a></>}
+                  {e.data.proceedings && <> · <a href={href(e.data.proceedings)}>proceedings</a></>}
                 </span>
               </span>
             </li>
           ))}
         </ul>
-        <h2>Quick links</h2>
-        <ul class="quick-links">
-          <li><a href={withBase('/committee')}>Steering committee</a></li>
-          <li><a href={withBase('/governance')}>Charter and governance documents</a></li>
-          <li><a href={withBase('/awards')}>Most Influential Paper and other awards</a></li>
-          <li><a href={withBase('/history')}>How ICPC began</a></li>
-        </ul>
       </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="container wide about">
+      <div>
+        <h2 class="sec-title">About the series</h2>
+        <p>
+          ICPC, formerly IWPC, gives researchers and industry practitioners a venue to present
+          and discuss both the state of the art and the state of the practice in the general
+          area of program comprehension. The series began as a one-day workshop in {first.data.location.split(',')[0]} in {first.data.year}.
+        </p>
+      </div>
+      <ul class="quick-links">
+        <li><a href={withBase('/committee')}>Steering committee <span class="arrow">→</span></a></li>
+        <li><a href={withBase('/governance')}>Charter and governance documents <span class="arrow">→</span></a></li>
+        <li><a href={withBase('/awards')}>Most Influential Paper and other awards <span class="arrow">→</span></a></li>
+        <li><a href={withBase('/history')}>How ICPC began <span class="arrow">→</span></a></li>
+      </ul>
     </div>
   </section>
 </BaseLayout>
 
 <style>
-  .hero { padding-block: var(--space-xl); background: linear-gradient(180deg, var(--bg-subtle), var(--bg)); border-bottom: 1px solid var(--border); }
+  /* The hero is navy in both themes, so its colours are fixed here. */
+  .hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--ink);
+    color: var(--ink-text);
+    padding-block: clamp(2.5rem, 6vw, 4.5rem) 0;
+    --m-line: rgba(255, 255, 255, 0.24);
+    --m-amber: #f0a830;
+    --m-blue: #6db1ff;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1.5px);
+    background-size: 22px 22px;
+    -webkit-mask-image: linear-gradient(100deg, transparent 38%, #000 100%);
+    mask-image: linear-gradient(100deg, transparent 38%, #000 100%);
+  }
   .hero-inner { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--space-xl); align-items: center; }
-  .hero h1 { margin-bottom: var(--space-md); }
-  .lead-sub { color: var(--text-muted); }
-  .cta { display: flex; gap: var(--space-sm); flex-wrap: wrap; margin-top: var(--space-md); }
+  .hero h1 { color: #ffffff; font-size: var(--step-5); line-height: 1.06; letter-spacing: -0.035em; margin-bottom: var(--space-md); }
+  .hero-name { font-family: var(--font-display); font-weight: 600; font-size: var(--step-1); color: var(--ink-link); margin: 0 0 var(--space-sm); }
+  .hero-lead { color: var(--ink-muted); max-width: 40rem; margin: 0; }
+  .cta { display: flex; gap: var(--space-sm); flex-wrap: wrap; margin-top: var(--space-lg); }
+  .hero .btn-solid { background: #ffffff; color: var(--ink); }
+  .hero .btn-solid:hover { background: var(--ink-link); color: var(--ink); }
+  .hero .btn-ghost { border-color: rgba(255, 255, 255, 0.5); color: #ffffff; }
+  .hero .btn-ghost:hover { background: rgba(255, 255, 255, 0.1); border-color: #ffffff; color: #ffffff; }
+
+  .stats { display: flex; flex-wrap: wrap; gap: var(--space-md) var(--space-xl); margin: clamp(2rem, 5vw, 3.5rem) 0 0; padding-block: var(--space-md); border-top: 1px solid var(--ink-line); }
+  .stats div { display: flex; align-items: baseline; gap: 0.6rem; }
+  .stats dd { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: var(--step-2); color: #ffffff; font-variant-numeric: tabular-nums; }
+  .stats dt { color: var(--ink-muted); font-size: var(--step--1); }
+
   .hero-motif { width: 100%; max-width: 420px; justify-self: center; }
-  .m-panel { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
-  .m-dot circle { fill: var(--border); }
-  .m-line { fill: var(--border); transform-box: fill-box; transform-origin: left center; }
-  .m-lens circle { fill: color-mix(in srgb, var(--brand) 10%, transparent); stroke: var(--brand); stroke-width: 6; }
-  .m-lens path { stroke: var(--brand); stroke-width: 9; stroke-linecap: round; }
+  .m-panel { fill: rgba(255, 255, 255, 0.05); stroke: rgba(255, 255, 255, 0.2); stroke-width: 1.5; }
+  .m-dot circle { fill: rgba(255, 255, 255, 0.24); }
+  .m-line { fill: var(--m-line); transform-box: fill-box; transform-origin: left center; }
+  .m-lens circle { fill: rgba(109, 177, 255, 0.12); stroke: var(--m-blue); stroke-width: 6; }
+  .m-lens path { stroke: var(--m-blue); stroke-width: 9; stroke-linecap: round; }
   .m-lens { transform-box: fill-box; transform-origin: center; }
-  .m-body { fill: color-mix(in srgb, var(--brand) 18%, transparent); stroke: var(--brand); stroke-width: 4; }
-  .m-head { fill: var(--surface); stroke: var(--brand); stroke-width: 4; }
+  .m-body { fill: rgba(109, 177, 255, 0.18); stroke: var(--m-blue); stroke-width: 4; }
+  .m-head { fill: var(--ink); stroke: var(--m-blue); stroke-width: 4; }
   .m-reader { transform-box: fill-box; transform-origin: center bottom; }
-  .m-spark circle { fill: var(--amber); }
-  .m-spark path { stroke: var(--amber); stroke-width: 3; stroke-linecap: round; }
+  .m-spark circle { fill: var(--m-amber); }
+  .m-spark path { stroke: var(--m-amber); stroke-width: 3; stroke-linecap: round; }
   .m-spark { opacity: 0; transform-box: fill-box; transform-origin: center; }
 
   /* One 12s cycle: lines type in (0-2s), the lens reads them top to bottom and
@@ -150,13 +212,13 @@ const first = events[events.length - 1];
   .m-reader { animation: breathe 4s ease-in-out infinite; }
   .m-spark { animation: spark 12s ease-out infinite; }
   @keyframes type {
-    0% { transform: scaleX(0); fill: var(--border); }
-    4% { transform: scaleX(1); fill: var(--border); }
+    0% { transform: scaleX(0); fill: var(--m-line); }
+    4% { transform: scaleX(1); fill: var(--m-line); }
     /* turn amber as the lens arrives: line i is reached at 20% + i*9% */
-    19% { fill: var(--border); }
-    20% { fill: var(--amber); }
-    92% { fill: var(--amber); transform: scaleX(1); }
-    96%, 100% { fill: var(--border); transform: scaleX(1); }
+    19% { fill: var(--m-line); }
+    20% { fill: var(--m-amber); }
+    92% { fill: var(--m-amber); transform: scaleX(1); }
+    96%, 100% { fill: var(--m-line); transform: scaleX(1); }
   }
   /* Each line gets its own colour timing by shifting the whole timeline. */
   .m-line[style*="--i:1"] { animation-name: type1; }
@@ -164,11 +226,11 @@ const first = events[events.length - 1];
   .m-line[style*="--i:3"] { animation-name: type3; }
   .m-line[style*="--i:4"] { animation-name: type4; }
   .m-line[style*="--i:5"] { animation-name: type5; }
-  @keyframes type1 { 0% { transform: scaleX(0); fill: var(--border);} 4% { transform: scaleX(1); fill: var(--border);} 28% { fill: var(--border);} 29% { fill: var(--amber);} 92% { fill: var(--amber);} 96%,100% { fill: var(--border);} }
-  @keyframes type2 { 0% { transform: scaleX(0); fill: var(--border);} 4% { transform: scaleX(1); fill: var(--border);} 37% { fill: var(--border);} 38% { fill: var(--amber);} 92% { fill: var(--amber);} 96%,100% { fill: var(--border);} }
-  @keyframes type3 { 0% { transform: scaleX(0); fill: var(--border);} 4% { transform: scaleX(1); fill: var(--border);} 46% { fill: var(--border);} 47% { fill: var(--amber);} 92% { fill: var(--amber);} 96%,100% { fill: var(--border);} }
-  @keyframes type4 { 0% { transform: scaleX(0); fill: var(--border);} 4% { transform: scaleX(1); fill: var(--border);} 55% { fill: var(--border);} 56% { fill: var(--amber);} 92% { fill: var(--amber);} 96%,100% { fill: var(--border);} }
-  @keyframes type5 { 0% { transform: scaleX(0); fill: var(--border);} 4% { transform: scaleX(1); fill: var(--border);} 64% { fill: var(--border);} 65% { fill: var(--amber);} 92% { fill: var(--amber);} 96%,100% { fill: var(--border);} }
+  @keyframes type1 { 0% { transform: scaleX(0); fill: var(--m-line);} 4% { transform: scaleX(1); fill: var(--m-line);} 28% { fill: var(--m-line);} 29% { fill: var(--m-amber);} 92% { fill: var(--m-amber);} 96%,100% { fill: var(--m-line);} }
+  @keyframes type2 { 0% { transform: scaleX(0); fill: var(--m-line);} 4% { transform: scaleX(1); fill: var(--m-line);} 37% { fill: var(--m-line);} 38% { fill: var(--m-amber);} 92% { fill: var(--m-amber);} 96%,100% { fill: var(--m-line);} }
+  @keyframes type3 { 0% { transform: scaleX(0); fill: var(--m-line);} 4% { transform: scaleX(1); fill: var(--m-line);} 46% { fill: var(--m-line);} 47% { fill: var(--m-amber);} 92% { fill: var(--m-amber);} 96%,100% { fill: var(--m-line);} }
+  @keyframes type4 { 0% { transform: scaleX(0); fill: var(--m-line);} 4% { transform: scaleX(1); fill: var(--m-line);} 55% { fill: var(--m-line);} 56% { fill: var(--m-amber);} 92% { fill: var(--m-amber);} 96%,100% { fill: var(--m-line);} }
+  @keyframes type5 { 0% { transform: scaleX(0); fill: var(--m-line);} 4% { transform: scaleX(1); fill: var(--m-line);} 64% { fill: var(--m-line);} 65% { fill: var(--m-amber);} 92% { fill: var(--m-amber);} 96%,100% { fill: var(--m-line);} }
   @keyframes read {
     0%, 17% { transform: translateY(0); }
     20% { transform: translateY(0); }
@@ -195,21 +257,26 @@ const first = events[events.length - 1];
   @media (max-width: 760px) {
     .hero-inner { grid-template-columns: 1fr; }
     .hero-motif { max-width: 300px; }
-    .wide-only { display: none; }
   }
+
   .band { padding-block: var(--space-xl); }
-  .band.alt { background: var(--bg-subtle); border-top: 1px solid var(--border); }
+  .band.alt { background: var(--bg-subtle); border-block: 1px solid var(--border); }
   .band h2 { margin-top: 0; }
-  .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-md); flex-wrap: wrap; margin-bottom: var(--space-md); }
-  .section-head h2 { margin: 0; }
-  .two-col { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--space-xl); }
-  .two-col h2 + h2, .two-col ul + h2 { margin-top: var(--space-lg); }
-  @media (max-width: 760px) { .two-col { grid-template-columns: 1fr; } }
+  .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-md); flex-wrap: wrap; }
+  .two-col { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: var(--space-xl); }
+  .about { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: var(--space-xl); align-items: end; }
+  .about p { margin: 0; max-width: 40rem; }
+  @media (max-width: 760px) { .two-col, .about { grid-template-columns: 1fr; gap: var(--space-lg); } }
   .news-list, .recent-list, .quick-links { list-style: none; margin: 0; padding: 0; }
-  .news-list li { padding: var(--space-sm) 0; border-top: 1px solid var(--border); }
+  .news-list li { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: var(--space-md); padding: var(--space-sm) 0; border-top: 1px solid var(--border); }
+  .news-list time { padding-top: 0.15em; font-variant-numeric: tabular-nums; }
   .news-list p { margin: 0; }
   .news-title { font-weight: 600; }
-  .recent-list li { display: flex; gap: var(--space-md); padding: var(--space-xs) 0; border-top: 1px solid var(--border); }
+  .news-title a { color: var(--text); text-decoration: none; }
+  .news-title a:hover { color: var(--accent); text-decoration: underline; }
+  @media (max-width: 520px) { .news-list li { grid-template-columns: 1fr; gap: 0.1rem; } }
+  .recent-list li { display: flex; gap: var(--space-md); padding: var(--space-sm) 0; border-top: 1px solid var(--border); }
   .recent-year { font-family: var(--font-display); font-weight: 700; color: var(--accent); min-width: 3.2rem; font-variant-numeric: tabular-nums; }
-  .quick-links li { padding: 0.2rem 0; }
+  .quick-links li { padding: var(--space-xs) 0; border-top: 1px solid var(--border); }
+  .quick-links li:last-child { border-bottom: 1px solid var(--border); }
 </style>

@@ -41,6 +41,15 @@ The layout, type scale and components follow the [SAGE Lab site](https://sagelab
 ICPC-blue palette. Design tokens are in `src/styles/global.css`; light is the default and a
 dark theme is available from the toggle in the navigation bar.
 
+Shared pieces:
+
+- `src/components/PageHeader.astro` is the navy banner that opens every inner page. Pass it to the
+  layout with `slot="banner"`; it takes the page title and an optional lead paragraph.
+- `.sec-title` is a section heading with a short amber rule under it.
+- `.panel` (with `.panel-head` and `.panel-body`) is the titled card used for editions, documents
+  and resources. `.card` is the plain bordered box used for people.
+- A link that ends in `<span class="arrow">→</span>` is styled as a "go to" link.
+
 ### Logo
 
 `src/components/Logo.astro` renders option B ("Clarity") as the interim mark. The candidate logos

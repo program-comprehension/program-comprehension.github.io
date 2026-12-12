@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
 import { withBase } from '../utils';
 
 const all = await getCollection('awards');
@@ -12,16 +13,14 @@ const dpYears = [...new Set(distinguished.map((a) => a.data.year))];
 ---
 
 <BaseLayout title="Awards" description="The ICPC Most Influential Paper award, the Václav Rajlich Early Career Achievement Award, and distinguished paper awards.">
-  <div class="page-head">
-    <p class="eyebrow">Recognition</p>
-    <h1>Awards</h1>
-    <p class="lead">
+  <PageHeader slot="banner" title="Awards">
+    <p>
       ICPC recognizes work that has shaped program comprehension research over a decade, early-career
       researchers who are shaping its future, and the strongest papers of each year's program.
     </p>
-  </div>
+  </PageHeader>
 
-  <h2 id="mip" style="margin-top:0">Most Influential Paper</h2>
+  <h2 id="mip" class="sec-title">Most Influential Paper</h2>
   <p class="prose">
     Each year the conference honors the paper from the ICPC held ten years earlier that has had the
     greatest influence on research and practice since. The award is selected by a committee appointed
@@ -46,7 +45,7 @@ const dpYears = [...new Set(distinguished.map((a) => a.data.year))];
     Know a recipient missing from this list? Corrections are welcome; contact the steering committee.
   </p>
 
-  <h2 id="rajlich">Václav Rajlich Early Career Achievement Award</h2>
+  <h2 id="rajlich" class="sec-title">Václav Rajlich Early Career Achievement Award</h2>
   <div class="prose">
     <p>
       Established in 2024 through a gift from the Rajlich family and organized with Wayne State
@@ -74,7 +73,7 @@ const dpYears = [...new Set(distinguished.map((a) => a.data.year))];
     ))}
   </ul>
 
-  <h2 id="distinguished">Distinguished papers</h2>
+  <h2 id="distinguished" class="sec-title">Distinguished papers</h2>
   <p class="prose">
     ACM SIGSOFT and IEEE TCSE distinguished paper awards recognize the top papers of each year's
     technical program, as selected by the program committee.
@@ -102,9 +101,9 @@ const dpYears = [...new Set(distinguished.map((a) => a.data.year))];
 
 <style>
   .nowrap { white-space: nowrap; }
-  .recipients { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: var(--space-md); }
+  .recipients { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: var(--space-md); }
   .recipients li { display: flex; gap: var(--space-md); align-items: center; }
-  .recipients .portrait { flex: none; width: 5.5rem; height: 5.5rem; border-radius: 50%; object-fit: cover; border: 2px solid var(--surface); box-shadow: var(--shadow); background: var(--bg-subtle); }
+  .recipients .portrait { flex: none; width: 5.5rem; height: 5.5rem; border-radius: 50%; object-fit: cover; border: 1px solid var(--border); background: var(--bg-subtle); }
   .recipients .placeholder { display: grid; place-items: center; font-family: var(--font-display); font-weight: 700; color: var(--text-muted); }
   .year { font-family: var(--font-display); font-weight: 800; color: var(--accent); font-size: var(--step-1); line-height: 1.2; }
 </style>

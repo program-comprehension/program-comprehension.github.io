@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
 import { withBase } from '../../utils';
 import entries from '../../data/author-index.json';
 
@@ -10,14 +11,12 @@ const rows = entries.map((e) => ({ n: e.name, y: e.year, p: e.page }));
 ---
 
 <BaseLayout title="Author Index" description="Searchable author index of WPC, IWPC and ICPC proceedings, 1992 to 2006.">
-  <div class="page-head">
-    <p class="eyebrow"><a href={withBase('/resources')}>Resources</a> / Author index</p>
-    <h1>Author index, 1992 to 2006</h1>
-    <p class="lead">
+  <PageHeader slot="banner" title="Author index, 1992 to 2006" parent={{ label: 'Resources', href: withBase('/resources') }}>
+    <p>
       Every author in the first fourteen editions, with the year and first page of each paper.
       Filter by name, year, or initial.
     </p>
-  </div>
+  </PageHeader>
 
   <form class="filters" id="filters" role="search" onsubmit="return false">
     <label class="visually-hidden" for="q">Search by author name</label>

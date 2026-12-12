@@ -1,23 +1,22 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Obfuscated from '../components/Obfuscated.astro';
+import PageHeader from '../components/PageHeader.astro';
 import { SITE } from '../consts';
 import { withBase } from '../utils';
 ---
 
 <BaseLayout title="Host ICPC" description="How to propose hosting a future edition of the International Conference on Program Comprehension.">
-  <div class="page-head">
-    <p class="eyebrow">Get involved</p>
-    <h1>Host a future ICPC</h1>
-    <p class="lead">
+  <PageHeader slot="banner" title="Host a future ICPC">
+    <p>
       The steering committee solicits, considers and approves proposals for each edition of ICPC,
       including its site and dates and the appointment of its general and program chairs. Proposals
       from anyone active in the program comprehension community are welcome.
     </p>
-  </div>
+  </PageHeader>
 
   <div class="prose">
-    <h2 style="margin-top:0">How it works</h2>
+    <h2 class="sec-title" style="margin-top:0">How it works</h2>
     <p>
       Since 2018, ICPC has been co-located with the International Conference on Software Engineering
       (ICSE), and the steering committee expects this to continue: ICSE's host city fixes the location,
@@ -32,7 +31,7 @@ import { withBase } from '../utils';
       General and program chairs may not submit papers to the edition they chair.
     </p>
 
-    <h2>What to include</h2>
+    <h2 class="sec-title">What to include</h2>
     <ul>
       <li><strong>Proposed general chair(s)</strong> and <strong>program chair(s)</strong>, with a short note on their experience organizing or reviewing for ICPC and related venues.</li>
       <li><strong>Edition and dates</strong>: which ICSE the edition would co-locate with.</li>
@@ -41,7 +40,7 @@ import { withBase } from '../utils';
       <li>Any <strong>constraints or questions</strong> the committee should know about.</li>
     </ul>
 
-    <h2>Send a proposal</h2>
+    <h2 class="sec-title">Send a proposal</h2>
     <p>
       Email the steering committee at <Obfuscated email={SITE.contactEmail} />, or speak to any
       <a href={withBase('/committee')}>committee member</a> at the conference. The governing rules are in

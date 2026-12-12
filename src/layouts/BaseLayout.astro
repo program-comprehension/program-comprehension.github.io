@@ -17,6 +17,8 @@ interface Props {
 const { title, description = SITE.description, wide = true, bare = false } = Astro.props;
 const pageTitle = title ? `${title} — ${SITE.name}` : SITE.title;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
+// Inner pages pass a <PageHeader slot="banner">; see the note in global.css.
+const hasBanner = Astro.slots.has('banner');
 ---
 
 <!doctype html>
@@ -56,8 +58,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <Nav />
-    <main id="main" class:list={{ flush: bare }}>
-      {bare ? <slot /> : <div class:list={['container', { wide }]}><slot /></div>}
+    <main id="main" class:list={{ flush: bare, 'has-banner': hasBanner }}>
+      <slot name="banner" />
+      {bare ? <slot /> : <div class:list={['container', { wide, 'after-banner': hasBanner }]}><slot /></div>}
     </main>
     <Footer />
   </body>
